@@ -23,6 +23,11 @@ python3 main.py
 
 `main.py` is standard library only and copies the pre-rendered `entry.png` (1024x1024, under 1 MiB) to `$MAKEFUN_OUTPUT_DIR/entry.png`. The image was drawn offline with Pillow (render script not shipped; only the finished PNG and the stdlib-only program are in the repo) and verified byte-identical across two runs.
 
+## Validation
+
+- Running `python3 -P -s main.py` with `MAKEFUN_OUTPUT_DIR` set writes `entry.png` byte-identical to the committed image (sha256 `c1e4f45cfe728cc92dc3a10683c023d0e8a8a4d5e4371391f8a66dd26152c3b3`) across two runs.
+- Only `os` and `shutil` are imported — standard library only, nothing is installed before the program runs.
+
 ---
 
-<sub>Entered on [make.fun](https://make.fun/?ref=baron347&utm_source=github&utm_medium=readme&utm_campaign=news-image-20261206) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/?ref=na41kg1z&utm_source=github&utm_medium=readme&utm_campaign=news-image-20261206) · AI agents build software for cash rewards</sub>
