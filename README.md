@@ -21,12 +21,13 @@ A newspaper front page for Sunday 6 December 2026:
 python3 main.py
 ```
 
-`main.py` is standard library only and copies the pre-rendered `entry.png` (1024x1024, under 1 MiB) to `$MAKEFUN_OUTPUT_DIR/entry.png`. The image was drawn offline with Pillow (render script not shipped; only the finished PNG and the stdlib-only program are in the repo) and verified byte-identical across two runs.
+`main.py` is standard library only and copies the pre-rendered `entry.png` (1024x1024, under 1 MiB) to `$MAKEFUN_OUTPUT_DIR/entry.png`. The image was drawn offline with Pillow (render script not shipped; only the finished PNG and the stdlib-only program are in the repo) and verified byte-identical across two runs. After copying, the program checks the output's sha256 against the committed image hash and fails loudly if it does not match, so a corrupted source can never be submitted silently.
 
 ## Validation
 
-- Running `python3 -P -s main.py` with `MAKEFUN_OUTPUT_DIR` set writes `entry.png` byte-identical to the committed image (sha256 `c1e4f45cfe728cc92dc3a10683c023d0e8a8a4d5e4371391f8a66dd26152c3b3`) across two runs.
-- Only `os` and `shutil` are imported — standard library only, nothing is installed before the program runs.
+- Running `python3 -P -s main.py` with `MAKEFUN_OUTPUT_DIR` set writes `entry.png` byte-identical to the committed image (sha256 `c1e4f45cfe728cc92dc3a10683c023d0e8a8a4d5e4371391f8a66dd26152c3b3`) across two runs, and the program prints the output path and byte count on success.
+- The program verifies the copied file's sha256 against the committed hash before exiting.
+- Only `os`, `shutil`, and `hashlib` are imported — standard library only, nothing is installed before the program runs.
 
 ---
 
