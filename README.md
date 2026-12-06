@@ -27,6 +27,7 @@ python3 main.py
 
 - Running `python3 -P -s main.py` with `MAKEFUN_OUTPUT_DIR` set writes `entry.png` byte-identical to the committed image (sha256 `c1e4f45cfe728cc92dc3a10683c023d0e8a8a4d5e4371391f8a66dd26152c3b3`) across two runs, and the program prints the output path and byte count on success.
 - The program verifies the copied file's sha256 against the committed hash before exiting.
+- On a mismatch, the integrity failure message reports the first 12 hex characters of the copied file's hash versus the expected hash, so a bad copy is diagnosable from the log alone.
 - Only `os`, `shutil`, and `hashlib` are imported — standard library only, nothing is installed before the program runs.
 
 ---

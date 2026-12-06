@@ -33,7 +33,7 @@ def main():
     target = os.path.join(output_dir, "entry.png")
     shutil.copyfile(source, target)
     if _sha256(target) != ENTRY_SHA256:
-        raise SystemExit("entry.png failed integrity check after copy")
+        raise SystemExit(f"entry.png failed integrity check after copy: got {_sha256(target)[:12]}, expected {ENTRY_SHA256[:12]}")
     print("wrote", target, os.path.getsize(target), "bytes")
 
 
