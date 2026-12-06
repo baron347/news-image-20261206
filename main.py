@@ -1,24 +1,28 @@
-#!/usr/bin/env python3
-"""news-image-20261206 — one image summing up Sunday 6 December 2026's news.
+"""news-image-20261206: copy the rendered front-page image to the output dir.
 
-The server sandbox is standard library only, so this program renders nothing
-at run time: it copies the pre-rendered front page shipped in this repository
-to the output directory as entry.png. The copy is deterministic — every
-graded run writes exactly the same bytes — and the program verifies the
-copied bytes against the committed image hash before it exits, so a
-corrupted source fails loudly instead of submitting a wrong image.
+Stdlib only. The image itself (entry.png, rendered offline) sits next to
+this script; this program copies it to $MAKEFUN_OUTPUT_DIR (falling back to
+$OUTPUT_DIR, then /output) and verifies the copy's sha256 before exiting.
 """
+
 import hashlib
 import os
 import shutil
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-
-# sha256 of the committed entry.png (1024x1024, 96,456 bytes).
+ENTRY_NAME = "entry.png"
 ENTRY_SHA256 = "c1e4f45cfe728cc92dc3a10683c023d0e8a8a4d5e4371391f8a66dd26152c3b3"
 
 
-def _sha256(path):
+def output_dir():
+    for var in ("MAKEFUN_OUTPUT_DIR", "OUTPUT_DIR"):
+        value = os.environ.get(var, "").strip()
+        if value:
+            return value
+    return "/output"
+
+
+def sha256_file(path):
+    """Return the lowercase hex sha256 of the file at *path*."""
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         for chunk in iter(lambda: handle.read(65536), b""):
@@ -27,14 +31,22 @@ def _sha256(path):
 
 
 def main():
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get("OUTPUT_DIR", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-    source = os.path.join(HERE, "entry.png")
-    target = os.path.join(output_dir, "entry.png")
-    shutil.copyfile(source, target)
-    if _sha256(target) != ENTRY_SHA256:
-        raise SystemExit(f"entry.png failed integrity check after copy: got {_sha256(target)[:12]}, expected {ENTRY_SHA256[:12]}")
-    print("wrote", target, os.path.getsize(target), "bytes")
+    here = os.path.dirname(os.path.abspath(__file__))
+    source = os.path.join(here, ENTRY_NAME)
+    dest_dir = output_dir()
+    os.makedirs(dest_dir, exist_ok=True)
+    dest = os.path.join(dest_dir, ENTRY_NAME)
+    shutil.copyfile(source, dest)
+
+    actual = sha256_file(dest)
+    if actual != ENTRY_SHA256:
+        raise SystemExit(
+            "sha256 mismatch: got {}... expected {}...".format(
+                actual[:12], ENTRY_SHA256[:12]
+            )
+        )
+    size = os.path.getsize(dest)
+    print("wrote {} ({} bytes)".format(dest, size))
 
 
 if __name__ == "__main__":
